@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@100..900&display=swap"
+  />
+
+  <title>MOS · Responsive Interactive</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #dff37d;
+      font-family: "Sofia Sans Condensed", sans-serif;
+      touch-action: manipulation;
+    }
+
+    :root {
+      --page-bg: #dff37d;
+      --ink: #000000;
+      --circle-size: min(72vw, 72vh, 420px);
+      --controls-width: min(88vw, 520px);
+      --controls-gap: 8px;
+      --controls-font: 10px;
+      --controls-icon: 12px;
+      --controls-offset: 14px;
+    }
+
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .circle {
+      position: absolute;
+      width: var(--circle-size);
+      height: var(--circle-size);
+      left: 50%;
+      top: 42%;
+      transform: translate(-50%, -50%);
+      background: var(--ink);
+      border-radius: 50%;
+      overflow: hidden;
+    }
+
+    .word {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+    }
+
+    .letter {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: block;
+      color: var(--page-bg);
+      white-space: pre;
+      font-family: "Sofia Sans Condensed", sans-serif;
+      font-size: 280px;
+      line-height: 0.76;
+      font-weight: 500;
+      font-variation-settings: "wght" 500;
+      font-synthesis: none;
+      text-rendering: geometricPrecision;
+      will-change: left, font-variation-settings, font-weight, font-size;
+    }
+
+    .panel {
+      position: absolute;
+      left: 50%;
+      width: var(--controls-width);
+      transform: translateX(-50%);
+      display: grid;
+      gap: var(--controls-gap);
+      padding: 0;
+      background: transparent;
+      border: 0;
+      z-index: 2;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 84px 1fr 14px;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      font-size: var(--controls-font);
+      line-height: 1;
+      text-transform: lowercase;
+    }
+
+    .label {
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+
+    .icon {
+      width: 14px;
+      height: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon svg {
+      width: 12px;
+      height: 12px;
+      display: block;
+      fill: var(--ink);
+      stroke: none;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      cursor: pointer;
+      touch-action: pan-x;
+      height: 18px;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 1px;
+      background: rgba(0, 0, 0, 0.65);
+      border-radius: 999px;
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 1px;
+      background: rgba(0, 0, 0, 0.65);
+      border-radius: 999px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ink);
+      margin-top: -4.5px;
+      border: 0;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 0;
+    }
+
+    @media (max-width: 480px) {
+      :root {
+        --circle-size: min(78vw, 48vh, 340px);
+        --controls-width: min(88vw, 340px);
+        --controls-font: 10px;
+        --controls-icon: 11px;
+        --controls-gap: 7px;
+        --controls-offset: 12px;
+      }
+
+      .circle {
+        top: 34%;
+      }
+
+      .row {
+        grid-template-columns: 74px 1fr 14px;
+        gap: 6px;
+      }
+
+      .icon svg {
+        width: 11px;
+        height: 11px;
+      }
+    }
+
+    @media (min-width: 768px) {
+      :root {
+        --circle-size: min(64vw, 62vh, 460px);
+        --controls-width: min(62vw, 560px);
+      }
+
+      .circle {
+        top: 41%;
+      }
+
+      .row {
+        grid-template-columns: 92px 1fr 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="circle" id="circle">
+    <div class="word" id="word">
+      <span class="letter" id="m">M</span>
+      <span class="letter" id="o">O</span>
+      <span class="letter" id="s">S</span>
+    </div>
+  </div>
+
+  <div class="panel" id="panel">
+    <div class="row">
+      <div class="label">beber agua</div>
+      <input id="water" type="range" min="0" max="100" value="50" />
+      <div class="icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2C9.7 5.3 6 9.1 6 13a6 6 0 1 0 12 0c0-3.9-3.7-7.7-6-11Z"/></svg>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="label">comer carbo</div>
+      <input id="carb" type="range" min="0" max="100" value="50" />
+      <div class="icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 14c0-4.4 3.6-8 8-8s8 3.6 8 8v4H4v-4Zm4-1h8a4 4 0 1 0-8 0Z"/></svg>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="label">hora do whey</div>
+      <input id="whey" type="range" min="0" max="100" value="50" />
+      <div class="icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M8 3h8l-1 4v11a3 3 0 1 1-6 0V7L8 3Zm2.2 2 .5 2h2.6l.5-2h-3.6Z"/></svg>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="label">quero secar</div>
+      <input id="cut" type="range" min="0" max="100" value="50" />
+      <div class="icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M13 2 6 13h5l-1 9 8-12h-5l0-8Z"/></svg>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="label">bora crescer</div>
+      <input id="grow" type="range" min="0" max="100" value="50" />
+      <div class="icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 4l4 4h-3v6h-2V8H8l4-4Zm-6 12h12v4H6v-4Z"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const MIN_WGHT = 100;
+const MAX_WGHT = 900;
+
+const BASE_CIRCLE_SIZE = 420;
+const MIN_FONT_SIZE = 180;
+const MAX_FONT_SIZE = 360;
+
+const letters = [
+  { el: document.getElementById("m"), phase: 0.0, x: 0, vx: 0, width: 0, weight: 500 },
+  { el: document.getElementById("o"), phase: 1.2, x: 0, vx: 0, width: 0, weight: 500 },
+  { el: document.getElementById("s"), phase: 2.4, x: 0, vx: 0, width: 0, weight: 500 }
+];
+
+const circle = document.getElementById("circle");
+const word = document.getElementById("word");
+const panel = document.getElementById("panel");
+
+const sliders = {
+  water: document.getElementById("water"),
+  carb: document.getElementById("carb"),
+  whey: document.getElementById("whey"),
+  cut: document.getElementById("cut"),
+  grow: document.getElementById("grow"),
+};
+
+let t = 0;
+let last = performance.now();
+let fontSize = 280;
+
+function norm(id) {
+  return parseFloat(sliders[id].value) / 100;
+}
+
+function sin01(v) {
+  return (Math.sin(v) + 1) / 2;
+}
+
+function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
+
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+
+function step(cur, vel, target, spring = 0.22, damp = 0.72) {
+  const force = (target - cur) * spring;
+  vel += force;
+  vel *= damp;
+  cur += vel;
+  return [cur, vel];
+}
+
+function applyFontSize(size) {
+  for (const l of letters) {
+    l.el.style.fontSize = `${size}px`;
+  }
+}
+
+function updateWeights(speedBoost, smoothness, weightBoost) {
+  for (const l of letters) {
+    const base = sin01(t * speedBoost + l.phase);
+
+    const curvePower = lerp(2.2, 0.8, smoothness);
+    const shaped = base < 0.5
+      ? 0.5 * Math.pow(base * 2, curvePower)
+      : 1 - 0.5 * Math.pow((1 - base) * 2, curvePower);
+
+    const boostedMin = lerp(MIN_WGHT, 260, weightBoost);
+    const boostedMax = lerp(760, MAX_WGHT, weightBoost);
+    const weight = lerp(boostedMin, boostedMax, shaped);
+
+    l.weight = weight;
+    l.el.style.fontWeight = weight.toFixed(2);
+    l.el.style.fontVariationSettings = `"wght" ${weight.toFixed(2)}`;
+  }
+}
+
+function measureWidths() {
+  for (const l of letters) {
+    l.width = l.el.offsetWidth;
+  }
+}
+
+function solvePositions(compaction, elasticity) {
+  const baseGap = lerp(-48, -76, compaction);
+  const collisionOffset = lerp(-28, -48, compaction);
+  const spring = lerp(0.16, 0.30, elasticity);
+  const damp = lerp(0.82, 0.64, elasticity);
+
+  letters[0].x = 0;
+  letters[0].vx = 0;
+
+  for (let i = 1; i < letters.length; i++) {
+    const prev = letters[i - 1];
+    const cur = letters[i];
+
+    const gap = baseGap + sin01(t * 0.95 + i) * 12;
+    const target = prev.x + prev.width + gap;
+
+    [cur.x, cur.vx] = step(cur.x, cur.vx, target, spring, damp);
+
+    const min = prev.x + prev.width + collisionOffset;
+    if (cur.x < min) {
+      cur.x = min;
+      cur.vx = 0;
+    }
+  }
+}
+
+function renderLetters() {
+  for (const l of letters) {
+    l.el.style.left = `${l.x.toFixed(2)}px`;
+  }
+}
+
+function layoutWord() {
+  const totalW = letters[2].x + letters[2].width;
+  const totalH = fontSize * 0.78;
+
+  const left = (circle.offsetWidth - totalW) * 0.5;
+  const top = (circle.offsetHeight - totalH) * 0.5 + fontSize * 0.03;
+
+  word.style.width = `${totalW.toFixed(2)}px`;
+  word.style.height = `${totalH.toFixed(2)}px`;
+  word.style.left = `${left.toFixed(2)}px`;
+  word.style.top = `${top.toFixed(2)}px`;
+
+  return { totalW, totalH };
+}
+
+function adaptScale(growth) {
+  const currentW = letters[2].x + letters[2].width;
+  if (currentW <= 0) return;
+
+  const circleSize = circle.offsetWidth;
+  const baseTargetWidth = circleSize * 1.10;
+  const desiredWidth = lerp(baseTargetWidth * 0.96, baseTargetWidth * 1.18, growth);
+  const targetFontSize = fontSize * (desiredWidth / currentW);
+
+  fontSize = lerp(fontSize, targetFontSize, 0.10);
+  fontSize = clamp(fontSize, MIN_FONT_SIZE, MAX_FONT_SIZE);
+  applyFontSize(fontSize);
+}
+
+function layoutPanel() {
+  const circleRect = circle.getBoundingClientRect();
+  const stageRect = document.getElementById("stage").getBoundingClientRect();
+  const panelHeight = panel.offsetHeight;
+
+  let top = circleRect.bottom - stageRect.top + 14;
+  const maxTop = window.innerHeight - panelHeight - 14;
+
+  if (top > maxTop) {
+    top = maxTop;
+  }
+
+  panel.style.top = `${Math.max(top, 12)}px`;
+}
+
+function frame(now) {
+  const dt = Math.min(now - last, 32);
+  last = now;
+
+  const water = norm("water");
+  const carb = norm("carb");
+  const whey = norm("whey");
+  const cut = norm("cut");
+  const grow = norm("grow");
+
+  const smoothness = lerp(0.15, 1.0, water);
+  const weightBoost = lerp(0.2, 1.0, carb);
+  const elasticity = lerp(0.1, 1.0, whey);
+  const compaction = lerp(0.15, 1.0, cut);
+  const growth = lerp(0.15, 1.0, grow);
+
+  // quero secar agora acelera e desacelera
+  const cutSpeed = lerp(0.7, 1.65, cut);
+  const carbSpeed = lerp(0.92, 1.18, carb);
+  const speedBoost = cutSpeed * carbSpeed;
+
+  t += dt * 0.0019;
+
+  updateWeights(speedBoost, smoothness, weightBoost);
+  measureWidths();
+  solvePositions(compaction, elasticity);
+  renderLetters();
+
+  adaptScale(growth);
+
+  measureWidths();
+  solvePositions(compaction, elasticity);
+  renderLetters();
+  layoutWord();
+  layoutPanel();
+
+  requestAnimationFrame(frame);
+}
+
+function initTouchSupport() {
+  Object.values(sliders).forEach((slider) => {
+    slider.addEventListener("touchstart", () => {}, { passive: true });
+    slider.addEventListener("touchmove", () => {}, { passive: true });
+  });
+}
+
+function init() {
+  applyFontSize(fontSize);
+  measureWidths();
+
+  letters[0].x = 0;
+  letters[1].x = letters[0].width - 60;
+  letters[2].x = letters[1].x + letters[1].width - 60;
+
+  renderLetters();
+  layoutWord();
+  layoutPanel();
+  initTouchSupport();
+
+  window.addEventListener("resize", () => {
+    layoutWord();
+    layoutPanel();
+  });
+
+  requestAnimationFrame(frame);
+}
+
+init();
+</script>
+
+</body>
+</html>
